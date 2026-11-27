@@ -1,0 +1,15 @@
+{
+  "title": "专家",
+  "port": 8019,
+  "models": ["deepseek-v4.1-flash"],
+  "defaultModel": "deepseek-v4.1-flash",
+  "workspace": ".",
+  "promptFile": "prompt.md",
+  "agent": "",
+  "placeholder": "",
+  "modes": [
+    { "id": "m1", "label": "梳理", "badge": "梳理", "preamble": "" },
+    { "id": "m2", "label": "生成", "badge": "生成", "preamble": "" },
+    { "id": "m3", "label": "实现", "badge": "实现", "preamble": "" }
+  ]
+}
