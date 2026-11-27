@@ -1,8 +1,8 @@
 /**
- * 像素魔毯专家页 · 零依赖服务（Node ≥ 18 + Claude Code CLI）
+ * Pixel Magic Carpet expert page · zero-dependency server (Node >= 18 + Claude Code CLI)
  *
- * 只需配置同目录的 config.json（模型、模式）与 prompt.md（系统提示词），
- * 运行 `node server.js` 即可。前端静态页按 config 注入标题与三个模式名。
+ * Configure config.json (models, modes) and prompt.md (system prompt) in the same directory,
+ * then run `node server.js`. The static page gets the title and three mode names injected from config.
  */
 const http = require('http');
 const fs = require('fs');
@@ -17,12 +17,12 @@ const STATIC = path.join(BASE, 'static');
 function loadConfig() {
   let cfg = {};
   try { cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch (e) {
-    console.warn('未读取到 config.json，使用默认配置：' + e.message);
+    console.warn('Could not read config.json, using defaults: ' + e.message);
   }
   const modes = (Array.isArray(cfg.modes) && cfg.modes.length ? cfg.modes : [
-    { id: 'm1', label: '模式一', badge: '一', preamble: '' },
-    { id: 'm2', label: '模式二', badge: '二', preamble: '' },
-    { id: 'm3', label: '模式三', badge: '三', preamble: '' },
+    { id: 'm1', label: 'Mode 1', badge: '1', preamble: '' },
+    { id: 'm2', label: 'Mode 2', badge: '2', preamble: '' },
+    { id: 'm3', label: 'Mode 3', badge: '3', preamble: '' },
   ]).slice(0, 3).map((m, i) => {
     const id = /^[A-Za-z0-9_-]{1,40}$/.test(String(m && m.id)) ? m.id : 'm' + (i + 1);
     return {
@@ -38,7 +38,7 @@ function loadConfig() {
   workspace = path.resolve(BASE, workspace);
   try { if (!fs.statSync(workspace).isDirectory()) workspace = process.cwd(); } catch (e) { workspace = process.cwd(); }
   return {
-    title: String(cfg.title || '专家'),
+    title: String(cfg.title || 'Expert'),
     placeholder: String(cfg.placeholder || ''),
     port: Number(process.env.PORT || cfg.port || 8019),
     models,
@@ -62,7 +62,7 @@ let PROMPT = '';
 if (!CFG.agent) {
   const pf = path.isAbsolute(CFG.promptFile) ? CFG.promptFile : path.join(BASE, CFG.promptFile);
   try { PROMPT = fs.readFileSync(pf, 'utf8').trim(); } catch (e) {
-    console.warn('未读取到提示词文件：' + pf + '（将以空系统提示运行）');
+    console.warn('Could not read prompt file: ' + pf + ' (running with an empty system prompt)');
   }
 }
 
@@ -147,7 +147,7 @@ function runExpert(job) {
   if (job.model) args.push('--model', job.model);
   if (job.sessionId) args.push('--resume', job.sessionId);
 
-  // 参数均为固定值或经校验的模型名；用户问题走 stdin，避免转义问题
+  // Args are fixed values or a validated model name; the user question goes via stdin to avoid escaping issues
   const child = spawn('claude', args, { cwd: WORKSPACE, shell: false, env: process.env });
 
   const transcript = [];
@@ -159,7 +159,7 @@ function runExpert(job) {
   const timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch (e) {} }, TIMEOUT_MS);
 
   const mode = MODES[job.mode] || MODES[MODE_IDS[0]];
-  const promptText = (mode.preamble || '') + (job.question || (hasImages ? '请处理图片中的信息。' : ''));
+  const promptText = (mode.preamble || '') + (job.question || (hasImages ? 'Please process the information in the image.' : ''));
   let stdinTimer = null;
   if (hasImages) {
     const content = [{ type: 'text', text: promptText }];
@@ -167,7 +167,7 @@ function runExpert(job) {
       content.push({ type: 'image', source: { type: 'base64', media_type: im.media_type, data: im.data } });
     }
     child.stdin.write(JSON.stringify({ type: 'user', message: { role: 'user', content }, parent_tool_use_id: null }) + '\n');
-    // stream-json 模式下 stdin 立即关闭会被忽略，稍等片刻再 EOF
+    // In stream-json mode an immediately-closed stdin is ignored; wait a moment before EOF
     stdinTimer = setTimeout(() => { try { child.stdin.end(); } catch (e) {} }, 1200);
   } else {
     child.stdin.write(promptText, 'utf8');
@@ -216,7 +216,7 @@ function runExpert(job) {
     clearTimeout(timer);
     clearTimeout(stdinTimer);
     job.status = 'error';
-    job.answer = '调用失败：' + err.message;
+    job.answer = 'Call failed: ' + err.message;
     job.elapsed = Math.round((Date.now() - started) / 100) / 10;
   });
 
@@ -224,13 +224,13 @@ function runExpert(job) {
     clearTimeout(timer);
     clearTimeout(stdinTimer);
     job.status = isError ? 'error' : 'done';
-    job.answer = answer || (stderrTail ? 'CLI 报错：' + stderrTail : '（无文本输出）');
+    job.answer = answer || (stderrTail ? 'CLI error: ' + stderrTail : '(no text output)');
     job.transcript = transcript;
     job.sessionId = outSid;
     job.usage = usage;
     job.elapsed = Math.round((Date.now() - started) / 100) / 10;
     const recordQ = hasImages
-      ? (job.question || '（图片）') + `\n（附图片 ${job.images.length} 张）`
+      ? (job.question || '(images)') + `\n(${job.images.length} image(s) attached)`
       : job.question;
     if (!isError) recordTurn(job.user, outSid, recordQ, answer, job.mode, job.model, job.elapsed);
   });
@@ -355,8 +355,8 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`像素魔毯专家页已启动：http://127.0.0.1:${PORT}`);
-  console.log(`标题：${CFG.title} · 模型：${CFG.models.join(', ')}`);
-  console.log(`模式：${CFG.modes.map(m => m.label).join(' / ')} · ${CFG.agent ? 'agent ' + CFG.agent : 'prompt ' + CFG.promptFile}`);
-  console.log(`工作区：${WORKSPACE}`);
+  console.log(`Pixel magic carpet expert page started: http://127.0.0.1:${PORT}`);
+  console.log(`Title: ${CFG.title} · Models: ${CFG.models.join(', ')}`);
+  console.log(`Modes: ${CFG.modes.map(m => m.label).join(' / ')} · ${CFG.agent ? 'agent ' + CFG.agent : 'prompt ' + CFG.promptFile}`);
+  console.log(`Workspace: ${WORKSPACE}`);
 });

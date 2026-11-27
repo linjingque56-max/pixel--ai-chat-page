@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 用法：scaffold.sh <目标目录> [--port 8019] [--model m1,m2] [--title 标题] [--workspace 目录] [--prompt 提示词文件]
+# Usage: scaffold.sh <target-dir> [--port 8019] [--model m1,m2] [--title Title] [--workspace dir] [--prompt prompt-file]
 set -euo pipefail
 
 SKILL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -7,13 +7,13 @@ TPL="$SKILL_DIR/assets/template"
 
 TARGET="${1:-}"; shift || true
 if [ -z "$TARGET" ]; then
-  echo "用法：scaffold.sh <目标目录> [--port 8019] [--model m1,m2] [--title 标题] [--workspace 目录] [--prompt 提示词文件]" >&2
+  echo "Usage: scaffold.sh <target-dir> [--port 8019] [--model m1,m2] [--title Title] [--workspace dir] [--prompt prompt-file]" >&2
   exit 1
 fi
 
 PORT=8019
 MODEL="deepseek-v4.1-flash"
-TITLE="专家"
+TITLE="Expert"
 WORKSPACE=""
 PROMPT_SRC=""
 
@@ -24,12 +24,12 @@ while [ $# -gt 0 ]; do
     --title) TITLE="$2"; shift 2 ;;
     --workspace) WORKSPACE="$2"; shift 2 ;;
     --prompt) PROMPT_SRC="$2"; shift 2 ;;
-    *) echo "未知参数：$1" >&2; exit 1 ;;
+    *) echo "Unknown argument: $1" >&2; exit 1 ;;
   esac
 done
 
 if [ -d "$TARGET" ] && [ -n "$(ls -A "$TARGET" 2>/dev/null)" ]; then
-  echo "目标目录非空，已中止：$TARGET" >&2
+  echo "Target directory is not empty, aborting: $TARGET" >&2
   exit 1
 fi
 mkdir -p "$TARGET"
@@ -54,8 +54,8 @@ cfg['workspace'] = workspace
 json.dump(cfg, open(file, 'w', encoding='utf8'), ensure_ascii=False, indent=2)
 PY
 
-echo "已生成：$TARGET"
-echo "下一步："
-echo "  1. 编辑 $TARGET/prompt.md 填入完整提示词（config.json 的 modes 可改名/加 preamble）"
-echo "  2. 启动：cd $TARGET && node server.js"
-echo "  3. 检查：curl -s http://127.0.0.1:$PORT/health"
+echo "Generated: $TARGET"
+echo "Next steps:"
+echo "  1. Edit $TARGET/prompt.md with the full system prompt (rename modes / add preamble in config.json)"
+echo "  2. Start: cd $TARGET && node server.js"
+echo "  3. Check: curl -s http://127.0.0.1:$PORT/health"

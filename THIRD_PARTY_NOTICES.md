@@ -1,27 +1,27 @@
-# 第三方组件与许可
+# Third-Party Components and Licenses
 
-本技能自身的代码与文档以 MIT 许可发布（见 `LICENSE`）。随附的字体与运行时引用的字体如下。
+This skill's own code and documentation are released under the MIT license (see `LICENSE`). The bundled fonts and the fonts referenced at runtime are listed below.
 
-## Fusion Pixel Font（随附）
+## Fusion Pixel Font (bundled)
 
-- 文件：`assets/template/static/fonts/pixel-ui.woff2`
-- 版本：Fusion Pixel 12px Proportional（zh_hans）
-- 版权：Copyright (c) 2022, TakWolf (https://takwolf.com)
-- 许可：SIL Open Font License 1.1
-- 许可证全文：`assets/template/static/fonts/OFL.txt`
-- 项目主页：https://github.com/TakWolf/fusion-pixel-font
+- File: `assets/template/static/fonts/pixel-ui.woff2`
+- Version: Fusion Pixel 12px Proportional (zh_hans)
+- Copyright: Copyright (c) 2022, TakWolf (https://takwolf.com)
+- License: SIL Open Font License 1.1
+- Full license text: `assets/template/static/fonts/OFL.txt`
+- Project homepage: https://github.com/TakWolf/fusion-pixel-font
 
-OFL 允许随软件一同复制、分发与嵌入；分发时须保留上述版权声明与许可证全文，且不得单独售卖字体。
+The OFL allows copying, distribution, and embedding together with software; the copyright notice and full license text above must be retained when distributing, and the font may not be sold by itself.
 
-## Google Fonts（运行时加载）
+## Google Fonts (loaded at runtime)
 
-页面通过 `fonts.googleapis.com` 加载以下字体，未随包分发：
+The page loads the following fonts via `fonts.googleapis.com`; they are not bundled:
 
 - DotGothic16 — SIL Open Font License 1.1
 - Press Start 2P — SIL Open Font License 1.1
 
-离线环境会回退到系统字体（`PingFang SC` / `Microsoft YaHei` / `system-ui`），页面功能不受影响。
+In offline environments the page falls back to system fonts (`PingFang SC` / `Microsoft YaHei` / `system-ui`); functionality is unaffected.
 
-## 未包含的字体
+## Fonts Not Included
 
-本技能**不包含** Zpix（最像素）字体。Zpix 对商业产品收费，公开分发请改用本包内的 OFL 字体或自行取得授权。
+This skill does **not** include the Zpix font. Zpix charges for commercial use; for public distribution use the OFL font bundled in this package or obtain your own license.
